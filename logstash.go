@@ -31,19 +31,14 @@ func New(w io.Writer, f logrus.Formatter) *Hook {
 func (hook *Hook) fire() {
 	for {
 		e := <-hook.buf // receive new entry on channel
-
 		dataBytes, err := hook.formatter.Format(e)
 		if err != nil {
-			// return err
 			fmt.Println(err)
 		}
 		_, err = hook.writer.Write(dataBytes)
 		if err != nil {
-			// return err
 			fmt.Println(err)
 		}
-		// return err
-
 		hook.wg.Done()
 	}
 }
@@ -51,7 +46,6 @@ func (hook *Hook) fire() {
 func (hook *Hook) Flush() {
 	hook.mu.Lock() // claim the mutex as a Lock - we want exclusive access to it
 	defer hook.mu.Unlock()
-
 	hook.wg.Wait()
 }
 
